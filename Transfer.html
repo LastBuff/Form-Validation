@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คำร้องขอโอนย้ายสาขาวิชา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-green-100 to-green-300 border border-black p-6 text-gray-800 text-xl">
+
+  <div class="max-w-4xl mx-auto bg-white shadow-md rounded-md p-8">
+    <h1 class="text-3xl font-bold mb-6 text-center">คำร้องขอโอนย้ายสาขาวิชาต่างคณะ</h1>
+
+    <!-- คำนำหน้า + ชื่อ-นามสกุล -->
+    <div class="mb-4">
+      <label class="block font-medium mb-1">ชื่อ - นามสกุล</label>
+      <div class="flex items-center space-x-4">
+        <div class="flex space-x-3">
+          <label class="inline-flex items-center">
+            <input type="radio" name="prefix" value="นาย" class="form-radio text-blue-600" required>
+            <span class="ml-1">นาย</span>
+          </label>
+          <label class="inline-flex items-center">
+            <input type="radio" name="prefix" value="นาง" class="form-radio text-blue-600">
+            <span class="ml-1">นาง</span>
+          </label>
+          <label class="inline-flex items-center">
+            <input type="radio" name="prefix" value="นางสาว" class="form-radio text-blue-600">
+            <span class="ml-1">นางสาว</span>
+          </label>
+        </div>
+
+        <input type="text" id="fullname" name="fullname" class="flex-1 border border-black p-2 rounded text-lg"
+          placeholder="กรอกชื่อ - นามสกุล" required>
+      </div>
+    </div>
+
+    <!-- รหัสนักศึกษา -->
+    <div class="mb-4">
+      <label for="student_id" class="block font-medium mb-1">รหัสนักศึกษา</label>
+      <input type="text" id="student_id" name="student_id"
+        class="w-full border border-black p-2 rounded text-lg" required>
+    </div>
+
+    <!-- เบอร์โทรศัพท์ -->
+    <div class="mb-4">
+      <label for="phone" class="block font-medium mb-1">เบอร์โทรศัพท์มือถือ</label>
+      <input type="tel" id="phone" name="phone"
+        class="w-full border border-black p-2 rounded text-lg"
+        pattern="0[0-9]{9}"
+        title="กรุณากรอกเบอร์โทร 10 หลักขึ้นต้นด้วย 0"
+        required>
+    </div>
+
+    <!-- สาขาวิชาเดิมและคณะ -->
+    <div class="mb-4">
+      <label for="current_major" class="block font-medium mb-1">สาขาวิชาเดิม</label>
+      <input type="text" id="current_major" name="current_major"
+        class="w-full border border-black p-2 rounded text-lg" required>
+    </div>
+    <div class="mb-4">
+      <label for="current_faculty" class="block font-medium mb-1">คณะเดิม</label>
+      <input type="text" id="current_faculty" name="current_faculty"
+        class="w-full border border-black p-2 rounded text-lg" required>
+    </div>
+
+    <!-- สาขาใหม่ -->
+    <div class="mb-4">
+      <label for="new_major" class="block font-medium mb-1">สาขาที่ขอโอนย้ายไป</label>
+      <input type="text" id="new_major" name="new_major"
+        class="w-full border border-black p-2 rounded text-lg" required>
+    </div>
+
+    <!-- เหตุผล -->
+    <div class="mb-4">
+      <label for="reason" class="block font-medium mb-1">เหตุผลที่ขอย้าย</label>
+      <textarea id="reason" name="reason"
+        class="w-full border border-black p-2 rounded text-lg" rows="3" required></textarea>
+    </div>
+
+    <!-- ปุ่มส่ง -->
+    <div class="text-center">
+      <button onclick="submitForm()"
+        class="bg-red-500 text-white px-6 py-2 text-xl rounded hover:bg-red-600">ส่งคำร้อง</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-6 rounded-md shadow-md max-w-md w-full text-center">
+      <h2 class="text-2xl font-bold mb-4">ส่งคำร้องสำเร็จ</h2>
+      <p>ระบบได้รับคำร้องของคุณแล้ว</p>
+      <button onclick="closeModal()"
+        class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">ปิด</button>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    function submitForm() {
+      const fullname = document.getElementById('fullname').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const reason = document.getElementById('reason').value.trim();
+      const prefixChecked = document.querySelector('input[name="prefix"]:checked');
+
+      // ตรวจสอบคำนำหน้า
+      if (!prefixChecked) {
+        alert("กรุณาเลือกคำนำหน้า");
+        return;
+      }
+
+      // ตรวจสอบชื่อ-นามสกุล (ต้องมีเว้นวรรค)
+      if (!fullname.includes(' ') || fullname.split(' ').length < 2) {
+        alert("กรุณากรอกชื่อและนามสกุล โดยเว้นวรรคระหว่างกัน เช่น 'สมชาย ใจดี'");
+        return;
+      }
+
+      // ตรวจสอบเบอร์โทร (เริ่มต้นด้วย 0 และมี 10 หลัก)
+      const phonePattern = /^0[0-9]{9}$/;
+      if (!phonePattern.test(phone)) {
+        alert("กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (10 หลัก เริ่มต้นด้วย 0)");
+        return;
+      }
+
+      // ตรวจสอบเหตุผล
+      if (!reason) {
+        alert("กรุณากรอกเหตุผลที่ขอย้าย");
+        return;
+      }
+
+      // แสดง Modal
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('successModal').classList.add('hidden');
+    }
+  </script>
+
+</body>
+</html>

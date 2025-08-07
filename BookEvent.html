@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ฟอร์มจองตั๋วกิจกรรม</title>
+    <script defer src="script.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-green-100 to-green-300 flex items-center justify-center min-h-screen">
+    <!-- ส่วนฟอร์ม -->
+    <div class="bg-gray-100 p-6 rounded-lg border border-black shadow-lg w-full max-w-2xl">
+        <h2 class="text-5xl font-bold mb-6 text-center">🎫จองตั๋วกิจกรรม-BookEvent</h2>
+
+        <form id="bookingForm" class="space-y-6 text-xl">
+            <!-- ชื่อ-นามสกุล -->
+            <div>
+                <label class="block font-medium text-4xl">ชื่อ-นามสกุล</label>
+                <input type="text" id="fullname" class="w-full border border-black rounded p-3 mt-1 text-3xl" />
+                <p class="text-red-500 text-lg mt-1 hidden" id="nameError"></p>
+            </div>
+
+            <!-- เบอร์โทรศัพท์ -->
+            <div>
+                <label class="block font-medium text-4xl">เบอร์โทรศัพท์</label>
+                <input type="tel" id="phone" class="w-full border border-black rounded p-3 mt-1 text-3xl" />
+                <p class="text-red-500 text-lg mt-1 hidden" id="phoneError"></p>
+            </div>
+
+            <!-- ประเภทตั๋ว -->
+            <div>
+                <label class="block font-medium text-4xl">ประเภทตั๋ว</label>
+                <select id="ticketType" class="w-full border border-black rounded p-3 mt-1 text-3xl">
+                    <option value="ปกติ">ปกติ</option>
+                    <option value="VIP">VIP</option>
+                    <option value="Premium">Premium</option>
+                </select>
+            </div>
+
+            <!-- จำนวนตั๋ว -->
+            <div>
+                <label class="block font-medium text-4xl">จำนวนตั๋ว</label>
+                <input type="number" id="ticketCount" class="w-full border border-black rounded p-3 mt-1 text-3xl" />
+                <p class="text-red-500 text-lg mt-1 hidden" id="countError"></p>
+            </div>
+
+            <!-- ปุ่ม -->
+            <button type="submit" class="w-full bg-red-400 text-white py-3 text-2xl rounded hover:bg-red-500">
+                จองตั๋ว
+            </button>
+        </form>
+    </div>
+
+    <!-- Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+        <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-xl text-center">
+            <h3 class="text-3xl font-semibold mb-4">✅ จองตั๋วสำเร็จ</h3>
+            <p id="successMessage" class="text-2xl"></p>
+            <button onclick="closeModal()"
+                class="mt-6 px-6 py-3 bg-red-400 text-white text-2xl rounded hover:bg-red-500">
+                ปิด
+            </button>
+        </div>
+    </div>
+
+</body>
+
+<script>
+    document.getElementById('bookingForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const fullname = document.getElementById('fullname').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const ticketType = document.getElementById('ticketType').value;
+        const ticketCount = parseInt(document.getElementById('ticketCount').value.trim());
+
+        let valid = true;
+
+        // รีเซ็ต error
+        const nameError = document.getElementById('nameError');
+        const phoneError = document.getElementById('phoneError');
+        const countError = document.getElementById('countError');
+        nameError.classList.add('hidden');
+        phoneError.classList.add('hidden');
+        countError.classList.add('hidden');
+
+        // ✅ Validation ชื่อ-นามสกุล
+        if (fullname.split(' ').length < 2) {
+            nameError.textContent = 'กรุณากรอกชื่อและนามสกุลอย่างน้อย 2 คำ';
+            nameError.classList.remove('hidden');
+            valid = false;
+        }
+
+        // ✅ Validation เบอร์โทรศัพท์
+        if (!/^[0][0-9]{9}$/.test(phone)) {
+            phoneError.textContent = 'เบอร์โทรศัพท์ต้องเป็นตัวเลข 10 หลัก และขึ้นต้นด้วย 0';
+            phoneError.classList.remove('hidden');
+            valid = false;
+        }
+
+        // ✅ Validation จำนวนตั๋ว
+        if (isNaN(ticketCount) || ticketCount < 1 || ticketCount > 5) {
+            countError.textContent = 'จำนวนตั๋วต้องอยู่ระหว่าง 1 ถึง 5';
+            countError.classList.remove('hidden');
+            valid = false;
+        } else if ((ticketType === 'VIP' || ticketType === 'Premium') && ticketCount > 2) {
+            countError.textContent = 'VIP และ Premium จองได้ไม่เกิน 2 ใบ';
+            countError.classList.remove('hidden');
+            valid = false;
+        }
+
+        // ✅ แสดง Modal ถ้าผ่าน
+        if (valid) {
+            const message = `|จำนวน: ${ticketCount}|| ประเภท: ${ticketType}|`;
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+    });
+
+    // ปิด Modal
+    function closeModal() {
+        document.getElementById('successModal').classList.add('hidden');
+    }
+
+</script>
+
+</html>

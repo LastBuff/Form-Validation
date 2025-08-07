@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ฟอร์มแบบสอบถามสุขภาพ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-green-100 to-green-300 min-h-screen flex items-center justify-center text-2xl">
+
+  <div class="bg-white border border-black p-10 rounded-xl shadow-lg w-full max-w-2xl">
+    <h2 class="text-4xl font-bold mb-8 text-center">ฟอร์มแบบสอบถามสุขภาพ</h2>
+
+    <form id="healthForm" class="space-y-6">
+      <!-- อายุ -->
+      <div>
+        <label class="block font-medium">อายุ (ปี)</label>
+        <input type="number" id="age" class="w-full border border-black rounded p-3 mt-1 text-2xl" />
+        <p class="text-red-500 text-base mt-1 hidden" id="ageError"></p>
+      </div>
+
+      <!-- เพศ -->
+      <div>
+        <label class="block font-medium">เพศ</label>
+        <div class="flex gap-6 mt-1">
+          <label><input type="radio" name="gender" value="ชาย" class="scale-150 mr-2" /> ชาย</label>
+          <label><input type="radio" name="gender" value="หญิง" class="scale-150 mr-2" /> หญิง</label>
+        </div>
+        <p class="text-red-500 text-base mt-1 hidden" id="genderError"></p>
+      </div>
+
+      <!-- น้ำหนัก -->
+      <div>
+        <label class="block font-medium">น้ำหนัก (kg)</label>
+        <input type="number" id="weight" class="w-full border border-black rounded p-3 mt-1 text-2xl" />
+        <p class="text-red-500 text-base mt-1 hidden" id="weightError"></p>
+      </div>
+
+      <!-- ส่วนสูง -->
+      <div>
+        <label class="block font-medium">ส่วนสูง (cm)</label>
+        <input type="number" id="height" class="w-full border border-black rounded p-3 mt-1 text-2xl" />
+        <p class="text-red-500 text-base mt-1 hidden" id="heightError"></p>
+      </div>
+
+      <!-- โรคประจำตัว -->
+      <div>
+        <label class="block font-medium">โรคประจำตัว</label>
+        <label class="inline-flex items-center mt-1">
+          <input type="checkbox" id="hasDisease" class="scale-150 mr-3" />
+          มีโรคประจำตัว
+        </label>
+        <textarea id="diseaseDetail" class="w-full border border-black rounded p-3 mt-2 hidden text-2xl" placeholder="กรอกรายละเอียดโรคประจำตัว..."></textarea>
+        <p class="text-red-500 text-base mt-1 hidden" id="diseaseError"></p>
+      </div>
+
+      <!-- ปุ่ม -->
+      <button type="submit" class="w-full bg-red-500 text-white py-4 text-2xl rounded hover:bg-red-600">
+        ส่งแบบสอบถาม
+      </button>
+    </form>
+  </div>
+
+  <!-- Modal -->
+  <div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center text-2xl">
+    <div class="bg-white p-10 rounded-lg shadow-lg w-full max-w-xl text-center">
+      <h3 class="text-4xl font-semibold mb-4">📊 ผลการประเมิน</h3>
+      <p id="resultMessage" class="text-2xl"></p>
+      <button onclick="closeModal()" class="mt-6 px-8 py-3 bg-red-500 text-white text-2xl rounded hover:bg-red-600">
+        ปิด
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('healthForm');
+    const diseaseCheckbox = document.getElementById('hasDisease');
+    const diseaseDetail = document.getElementById('diseaseDetail');
+
+    diseaseCheckbox.addEventListener('change', () => {
+      diseaseDetail.classList.toggle('hidden', !diseaseCheckbox.checked);
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const age = parseInt(document.getElementById('age').value.trim());
+      const gender = document.querySelector('input[name="gender"]:checked');
+      const weight = parseFloat(document.getElementById('weight').value.trim());
+      const height = parseFloat(document.getElementById('height').value.trim());
+      const hasDisease = diseaseCheckbox.checked;
+      const diseaseText = diseaseDetail.value.trim();
+
+      let valid = true;
+
+      // Error elements
+      const ageError = document.getElementById('ageError');
+      const genderError = document.getElementById('genderError');
+      const weightError = document.getElementById('weightError');
+      const heightError = document.getElementById('heightError');
+      const diseaseError = document.getElementById('diseaseError');
+
+      // Reset errors
+      [ageError, genderError, weightError, heightError, diseaseError].forEach(el => el.classList.add('hidden'));
+
+      // Validation
+      if (isNaN(age) || age < 15 || age > 60) {
+        ageError.textContent = 'อายุต้องอยู่ระหว่าง 15 ถึง 60 ปี';
+        ageError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!gender) {
+        genderError.textContent = 'กรุณาเลือกเพศ';
+        genderError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (isNaN(weight) || weight <= 0) {
+        weightError.textContent = 'น้ำหนักต้องเป็นค่าบวก';
+        weightError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (isNaN(height) || height <= 0) {
+        heightError.textContent = 'ส่วนสูงต้องเป็นค่าบวก';
+        heightError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (hasDisease && diseaseText === '') {
+        diseaseError.textContent = 'กรุณากรอกรายละเอียดโรคประจำตัว';
+        diseaseError.classList.remove('hidden');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      // Calculate BMI
+      const bmi = weight / Math.pow(height / 100, 2);
+      let category = '';
+
+      if (bmi < 18.5) category = 'น้ำหนักน้อย';
+      else if (bmi < 24.9) category = 'ปกติ';
+      else if (bmi < 29.9) category = 'น้ำหนักเกิน';
+      else category = 'อ้วน';
+
+      // Show result
+      const resultMessage = `
+        ค่า BMI ของคุณคือ ${bmi.toFixed(2)} (${category})
+      `;
+      document.getElementById('resultMessage').textContent = resultMessage;
+      document.getElementById('resultModal').classList.remove('hidden');
+    });
+
+    function closeModal() {
+      document.getElementById('resultModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
